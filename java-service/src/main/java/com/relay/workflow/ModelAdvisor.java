@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.*;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /** Typed Spring AI output remains untrusted. No tools or credentials are exposed to the model. */
@@ -11,12 +12,14 @@ import org.springframework.stereotype.Component;
 public class ModelAdvisor {
     public record Advice(List<String> risks,List<String> questions,List<String> recommendations) {}
     private final ObjectProvider<ChatClient.Builder> builders;
-    public ModelAdvisor(ObjectProvider<ChatClient.Builder> builders){this.builders=builders;}
+    private final String provider;
+    public ModelAdvisor(ObjectProvider<ChatClient.Builder> builders,@Value("${spring.ai.model.chat:none}") String provider){this.builders=builders;this.provider=provider;}
     public Map<String,Object> review(String role,String context){
-        ChatClient.Builder builder=builders.getIfAvailable();
-        if(builder==null) return Map.of("mode","offline","note","Spring AI disabled; deterministic capability retained");
+        if("none".equalsIgnoreCase(provider)) return Map.of("mode","offline","note","Spring AI disabled; deterministic capability retained");
         ExecutorService executor=Executors.newVirtualThreadPerTaskExecutor();
         try {
+            ChatClient.Builder builder=builders.getIfAvailable();
+            if(builder==null) return Map.of("mode","fallback","note","Model unavailable; reviewed capability retained");
             Future<Advice> future=executor.submit(()->builder.build().prompt()
                     .system("You are a "+role+" engineering reviewer. Return only typed risks, questions, recommendations. Do not output commands, code, secrets, or approval decisions.")
                     .user(context).call().entity(Advice.class));

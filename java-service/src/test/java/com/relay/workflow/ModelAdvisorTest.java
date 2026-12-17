@@ -10,7 +10,8 @@ class ModelAdvisorTest {
     @SuppressWarnings("unchecked")
     @Test void noModelUsesOfflineCapability(){
         ObjectProvider<ChatClient.Builder> provider=mock(ObjectProvider.class);
-        assertEquals("offline",new ModelAdvisor(provider).review("planning","synthetic requirement").get("mode"));
+        assertEquals("offline",new ModelAdvisor(provider,"none").review("planning","synthetic requirement").get("mode"));
+        verifyNoInteractions(provider);
     }
     @SuppressWarnings("unchecked")
     @Test void typedModelAdviceIsRecorded(){
@@ -20,7 +21,7 @@ class ModelAdvisorTest {
         when(provider.getIfAvailable()).thenReturn(builder);when(builder.build()).thenReturn(client);
         when(client.prompt().system(anyString()).user(anyString()).call().entity(ModelAdvisor.Advice.class))
             .thenReturn(new ModelAdvisor.Advice(List.of("risk"),List.of("question"),List.of("review")));
-        var result=new ModelAdvisor(provider).review("requirements","synthetic requirement");
+        var result=new ModelAdvisor(provider,"openai").review("requirements","synthetic requirement");
         assertEquals("spring-ai",result.get("mode"));
         assertEquals(List.of("risk"),result.get("risks"));
     }
@@ -31,6 +32,6 @@ class ModelAdvisorTest {
         when(provider.getIfAvailable()).thenReturn(builder);when(builder.build()).thenReturn(client);
         when(client.prompt().system(anyString()).user(anyString()).call().entity(ModelAdvisor.Advice.class))
             .thenReturn(new ModelAdvisor.Advice(null,List.of(),List.of()));
-        assertEquals("fallback",new ModelAdvisor(provider).review("planning","synthetic requirement").get("mode"));
+        assertEquals("fallback",new ModelAdvisor(provider,"openai").review("planning","synthetic requirement").get("mode"));
     }
 }

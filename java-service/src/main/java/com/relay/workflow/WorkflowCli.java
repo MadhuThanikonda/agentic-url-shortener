@@ -21,6 +21,7 @@ public class WorkflowCli implements ApplicationRunner {
             for(var c:cases){
                 Path path=run.resolve(c[0]);engine.start(path,c[1],c[2]);RunState s=engine.advance(path);
                 if(s.status.equals("waiting_clarification")){engine.clarify(path,"SIMULATED-DEMO-REVIEWER","explicit-ttl-404");engine.advance(path);}
+                s=engine.status(path);if(!"waiting_approval".equals(s.status))throw new IllegalStateException("Before change gate: "+c[0]+" "+s.status+" "+s.audit.getLast());
                 engine.approve(path,"change_approval","SIMULATED-DEMO-REVIEWER");s=engine.advance(path);
                 if(s.status.equals("waiting_approval")){engine.approve(path,"release_approval","SIMULATED-DEMO-REVIEWER");s=engine.advance(path);}
                 String expected=c[0].endsWith("failure")?"failed":"released";

@@ -17,6 +17,8 @@ class LinkApiTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired LinkService links;
+    @Autowired com.relay.workflow.ModelAdvisor modelAdvisor;
+    @Test void offlineAdviceDoesNotInstantiateChatModel(){assertEquals("offline",modelAdvisor.review("planning","synthetic requirement").get("mode"));}
     private void create(String alias) throws Exception {
         mvc.perform(post("/api/links").header("X-API-Key","test-key").contentType("application/json")
                 .content("{\"destination\":\"https://example.com\",\"alias\":\""+alias+"\"}"))
