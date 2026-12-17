@@ -114,7 +114,7 @@ Run the workflow as usual. Only synthetic, normalized requirement text is sent. 
 - `orchestration/`: requirements, design, implementation, validation, state machine, CLI, demo.
 - `tests/`: API and workflow regression suites.
 - `docs/`: architecture, risks and actual local verification evidence.
-- `.github/workflows/`: CI definition (not yet run on GitHub).
+- `.github/workflows/`: CI definition; see the repository Actions tab for the latest verified run.
 
 Read [engineering review](docs/ENGINEERING.md) for decisions, metrics definitions and limitations, [review checklist](docs/REVIEW_CHECKLIST.md) for traceability, [OpenAPI schema](docs/openapi.json) for the API contract, [test results](docs/TEST_RESULTS.txt) and [live HTTP smoke results](docs/HTTP_SMOKE_RESULTS.txt) for verification, and [demo evidence](docs/DEMO_EVIDENCE.json) for actual synthetic execution results.
 
