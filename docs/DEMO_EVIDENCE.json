@@ -1,0 +1,138 @@
+{
+  "note": "Synthetic fault-injection demonstration; not production SLO data. Reviewer approvals are simulated.",
+  "metrics": {
+    "runs": 5,
+    "success_rate": 0.6,
+    "retry_run_rate": 0.4,
+    "rollback_run_rate": 0.2,
+    "mean_recovery_seconds": 0.2501938065001923,
+    "mean_end_to_end_seconds": 0.39010939598083494
+  },
+  "runs": [
+    {
+      "label": "greenfield",
+      "id": "80e51151c5b4480999f598637d712c8c",
+      "scenario": "greenfield",
+      "status": "released",
+      "revision": 1,
+      "nodes": {
+        "requirements": "done",
+        "plan": "done",
+        "design": "done",
+        "change_approval": "done",
+        "implementation": "done",
+        "tests": "done",
+        "security": "done",
+        "documentation": "done",
+        "release_approval": "done",
+        "release": "done"
+      },
+      "retries": 0,
+      "rollbacks": 0,
+      "mean_recovery_seconds": null,
+      "latency_seconds": 0.4978494644165039,
+      "audit_valid": true,
+      "events": 20
+    },
+    {
+      "label": "brownfield",
+      "id": "9e3424accee344119b42df760ea8ff0d",
+      "scenario": "brownfield",
+      "status": "released",
+      "revision": 1,
+      "nodes": {
+        "requirements": "done",
+        "plan": "done",
+        "design": "done",
+        "change_approval": "done",
+        "implementation": "done",
+        "tests": "done",
+        "security": "done",
+        "documentation": "done",
+        "release_approval": "done",
+        "release": "done"
+      },
+      "retries": 1,
+      "rollbacks": 0,
+      "mean_recovery_seconds": 0.5003621740002018,
+      "latency_seconds": 0.516592264175415,
+      "audit_valid": true,
+      "events": 22
+    },
+    {
+      "label": "ambiguous",
+      "id": "0c9644716d9347cabf6454f951e77074",
+      "scenario": "ambiguous",
+      "status": "released",
+      "revision": 2,
+      "nodes": {
+        "requirements": "done",
+        "plan": "done",
+        "design": "done",
+        "change_approval": "done",
+        "implementation": "done",
+        "tests": "done",
+        "security": "done",
+        "documentation": "done",
+        "release_approval": "done",
+        "release": "done"
+      },
+      "retries": 0,
+      "rollbacks": 0,
+      "mean_recovery_seconds": null,
+      "latency_seconds": 0.475905179977417,
+      "audit_valid": true,
+      "events": 24
+    },
+    {
+      "label": "test-failure",
+      "id": "0413dd322cc74b80a4cdd7188457e9a7",
+      "scenario": "brownfield",
+      "status": "failed",
+      "revision": 1,
+      "nodes": {
+        "requirements": "done",
+        "plan": "done",
+        "design": "done",
+        "change_approval": "done",
+        "implementation": "done",
+        "tests": "failed",
+        "security": "done",
+        "documentation": "done",
+        "release_approval": "pending",
+        "release": "pending"
+      },
+      "retries": 1,
+      "rollbacks": 0,
+      "mean_recovery_seconds": null,
+      "latency_seconds": 0.014952898025512695,
+      "audit_valid": true,
+      "events": 20
+    },
+    {
+      "label": "release-failure",
+      "id": "97c9b9d20e33463aad18a0d66cf24d9a",
+      "scenario": "brownfield",
+      "status": "failed",
+      "revision": 1,
+      "nodes": {
+        "requirements": "done",
+        "plan": "done",
+        "design": "done",
+        "change_approval": "done",
+        "implementation": "done",
+        "tests": "done",
+        "security": "done",
+        "documentation": "done",
+        "release_approval": "done",
+        "release": "failed"
+      },
+      "retries": 0,
+      "rollbacks": 1,
+      "mean_recovery_seconds": 2.5439000182814198e-05,
+      "latency_seconds": 0.44524717330932617,
+      "audit_valid": true,
+      "events": 21
+    }
+  ]
+}

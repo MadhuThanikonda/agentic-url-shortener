@@ -1,0 +1,12 @@
+services:
+  relay:
+    build: .
+    environment:
+      RELAY_API_KEY: ${RELAY_API_KEY:?Set RELAY_API_KEY before starting}
+      RELAY_DB: /data/relay.db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - relay-data:/data
+volumes:
+  relay-data:
