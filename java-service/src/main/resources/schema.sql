@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS links (
+  code VARCHAR(24) PRIMARY KEY,
+  destination VARCHAR(2048) NOT NULL,
+  created_at BIGINT NOT NULL,
+  expires_at BIGINT,
+  clicks BIGINT NOT NULL DEFAULT 0
+);

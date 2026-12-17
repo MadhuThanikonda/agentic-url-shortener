@@ -1,123 +1,126 @@
-# Relay — governed agentic delivery for a URL shortener
+# Relay — Java Agentic URL Shortener
 
-A runnable engineering prototype demonstrating controlled autonomy: a URL-shortening API, a small link-management UI, and a stateful delivery engine that builds and verifies release candidates in isolated workspaces.
+A Java 21 / Spring Boot application and governed agentic engineering workflow. This is an AI-assisted take-home prototype; the focus is traceable software delivery, not an unrestricted coding bot. The previous working Python edition is retained as a reference ([Python guide](PYTHON_REFERENCE.md)); **Java is the primary implementation**.
 
-**Design choice:** Python 3.12, FastAPI and SQLite keep the demo reproducible without a cloud account. AI assistance was used to build this prototype. Runtime specialist agents execute predefined, reviewable capabilities; an optional LLM adviser adds requirement critique. It is not a general-purpose autonomous coding agent.
+## Architecture and technology
 
-## Quick start
-
-Prerequisites: Python 3.12 (Linux/macOS/WSL for workflow locking), Git optional. 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-export RELAY_API_KEY=local-demo-key
-uvicorn shortener.api:factory --factory --host 127.0.0.1 --port 8000
-```
-
-Open http://127.0.0.1:8000 for the link studio or /docs for the OpenAPI interface. Use the configured API key in the dashboard. For production generate a high-entropy secret instead of the demo key.
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/links \
-  -H 'X-API-Key: local-demo-key' -H 'Content-Type: application/json' \
-  -d '{"destination":"https://example.com","alias":"demo2026","ttl_seconds":3600}'
-curl -i http://127.0.0.1:8000/r/demo2026
-curl -H 'X-API-Key: local-demo-key' http://127.0.0.1:8000/api/links/demo2026
-```
-
-| Endpoint | Purpose | Access |
-|---|---|---|
-| POST /api/links | Create random/custom code; optional TTL | API key |
-| GET /r/{code} | Redirect and atomically count click | Public |
-| GET /api/links/{code} | Destination, timestamps, click total | API key |
-| GET /health | Database connectivity | Public |
-| GET /docs | Generated OpenAPI | Public, local demo |
-
-Alternative: `RELAY_API_KEY=local-demo-key docker compose up --build`. Container exposes only loopback and stores SQLite in a volume. Container build is provided but was not tested here.
-
-## Demonstrate the agent workflow
-
-```bash
-python -m unittest discover -s tests -v
-python -m orchestration.demo --directory runs/demo
-```
-
-The demo executes five runs: greenfield, brownfield with retry, ambiguous with replan, persistent test failure, and release rollback. It **simulates** reviewers using a labeled actor. It creates a JSON metrics report plus separate state, candidate, review, test logs and local release artifacts. Use a new run directory each time.
-
-### Manual approval walkthrough
-```bash
-python -m orchestration.cli --run runs/manual start ambiguous
-python -m orchestration.cli --run runs/manual advance
-# Read the clarification prompt and choose supported behavior:
-python -m orchestration.cli --run runs/manual clarify explicit-ttl-404 --actor reviewer
-python -m orchestration.cli --run runs/manual advance
-# Review runs/manual/state.json (requirements, plan, file impact, hashes)
-python -m orchestration.cli --run runs/manual approve change_approval --actor reviewer
-python -m orchestration.cli --run runs/manual advance
-# Inspect candidate/, candidate-review.md, test.log; approve only if acceptable.
-python -m orchestration.cli --run runs/manual approve release_approval --actor reviewer
-python -m orchestration.cli --run runs/manual advance
-python -m orchestration.cli --run runs/manual status
-```
-
-For independent human control, run these commands yourself. An actor label is not authentication. Before a release, `stop --actor reviewer` safely stops a run. To execute the generated service candidate, use `cd runs/manual/releases/revision-2` and invoke the same uvicorn factory command as above.
-
-## Architecture
+- Java 21, Spring Boot REST, Spring JDBC, PostgreSQL (H2 for zero-setup local tests).
+- Spring AI ChatClient for optional, typed LLM reviews at requirements, planning and design stages. Offline mode uses deterministic reviewed capabilities and never needs an API key.
+- Stateful Java dependency graph, file-scoped candidate creation, parallel testing/security/documentation, reviewer approval, revision invalidation, manifest validation and release rollback.
+- JUnit 5, Mockito, Spring Boot MockMvc and PostgreSQL integration CI; OpenAPI/Swagger; Docker Compose.
 
 ```mermaid
 flowchart TD
-  R[Requirements agent] --> P[Planning agent]
-  P --> D[Design and impact agent]
-  R --> Q{Clarification needed?}
-  Q -->|Human input / new revision| R
+  R[Requirements + Spring AI] --> Q{Clarification needed?}
+  Q -->|Human clarification / revised inputs| R
+  Q -->|Normalized| P[Decomposition + Spring AI]
+  P --> D[Design / impact + Spring AI]
   D --> A{Change approval}
-  A --> I[Implementation agent]
-  I --> T[Testing agent]
-  I --> S[Security agent]
-  I --> W[Documentation agent]
+  A --> I[Isolated Java candidate / scoped patch]
+  I --> T[JUnit / Mockito / API tests]
+  I --> S[Security and manifest gate]
+  I --> W[Engineering documentation]
   T --> G{Release approval}
   S --> G
   W --> G
-  G --> V[Local release and verify]
-  V -->|Verification failure| B[Rollback / safe stop]
-  V -->|Success| O[Versioned artifact]
+  G --> V[Verified local promotion]
+  V -->|Failure| B[Rollback and safe stop]
+  V -->|Success| O[Versioned release]
 ```
 
-The explicit dependency graph is in `orchestration/engine.py`. Agent stages have prerequisite completion gates, outputs, lineage hashes and persisted state. Testing, security and documentation run concurrently and synchronize at release approval. Candidate changes are scoped to an allowlist; a release manifest verifies artifact integrity. Promotion is local, never an automatic deployment to production.
+## Quick start
 
-## Scenarios and acceptance criteria
-
-| Scenario | Requirements & implementation | Validation |
-|---|---|---|
-| Greenfield | Empty candidate → v1 API/store/UI; create, redirect, analytics | API contract, auth, collision, concurrent counters |
-| Brownfield | v1 baseline → v2 optional TTL; impact analysis identifies API, store, UI and tests; reserved nullable DB column preserves prior records | Existing API behavior plus expiration test; transient failure retry demonstration |
-| Ambiguous | "Make links temporary" → human clarifies per-link TTL and 404 behavior; upstream requirement revision invalidates plan and subsequent stages | Replanning event, new revision, approvals, full v2 suite |
-| Persistent failure | Inject two test failures | No release; safe stop |
-| Promotion failure | Inject failure after pointer switch | Restore previous pointer (or remove if none) |
-
-## Optional AI requirement adviser
-
-Because no model credentials are required for the reproducible demo, the offline requirements agent is rule-based. To enable a real language-model review, configure a trusted HTTPS OpenAI-compatible chat-completions endpoint and model:
+Prerequisites: JDK 21, Maven 3.9+, Linux/macOS/WSL for the workflow demo. In-memory H2 is the default to keep setup simple; production-like PostgreSQL is supported with Compose.
 
 ```bash
-export RELAY_ADVISOR_URL='https://YOUR-TRUSTED-ENDPOINT/v1/chat/completions'
-export RELAY_ADVISOR_MODEL='YOUR-MODEL'
-export RELAY_ADVISOR_KEY='YOUR-SECRET'
+cd java-service
+mvn -B clean package
+export RELAY_API_KEY=local-demo-key
+java -jar target/relay-2.0.0.jar
 ```
 
-Run the workflow as usual. Only synthetic, normalized requirement text is sent. The adviser returns constrained risks/questions; it has no tools, cannot write code, and cannot override gates. Invalid or unavailable responses fall back to deterministic review. The active mode is recorded in state. **The external LLM path has not been tested against a live provider.**
+Open http://127.0.0.1:8080 for the UI, http://127.0.0.1:8080/swagger-ui.html for Swagger, or /v3/api-docs for generated OpenAPI. The demo API key is only for local use; configure a strong secret for real deployments.
 
-## Repo structure
+```bash
+curl -X POST http://127.0.0.1:8080/api/links \
+ -H 'X-API-Key: local-demo-key' -H 'Content-Type: application/json' \
+ -d '{"destination":"https://example.com","alias":"example01","ttlSeconds":3600}'
+curl -i http://127.0.0.1:8080/r/example01
+curl -H 'X-API-Key: local-demo-key' http://127.0.0.1:8080/api/links/example01
+```
 
-- `shortener/`: current v2 API, data access, web interface.
-- `templates/v1/`: reviewed v1 capability templates.
-- `orchestration/`: requirements, design, implementation, validation, state machine, CLI, demo.
-- `tests/`: API and workflow regression suites.
-- `docs/`: architecture, risks and actual local verification evidence.
-- `.github/workflows/`: CI definition; see the repository Actions tab for the latest verified run.
+| API | Behavior |
+|---|---|
+| POST /api/links | Create a random or custom code; optional explicit expiration; authenticated |
+| GET /r/{code} | Redirect and transactionally increment click counter; missing/expired link returns 404 |
+| GET /api/links/{code} | Authenticated aggregate analytics |
+| GET /health | Liveness |
+| GET /v3/api-docs | OpenAPI contract |
 
-Read [engineering review](docs/ENGINEERING.md) for decisions, metrics definitions and limitations, [review checklist](docs/REVIEW_CHECKLIST.md) for traceability, [OpenAPI schema](docs/openapi.json) for the API contract, [test results](docs/TEST_RESULTS.txt) and [live HTTP smoke results](docs/HTTP_SMOKE_RESULTS.txt) for verification, and [demo evidence](docs/DEMO_EVIDENCE.json) for actual synthetic execution results.
+For PostgreSQL, run in `java-service/` with Docker:
+```bash
+export RELAY_DB_PASSWORD='<choose a local database password>'
+export RELAY_API_KEY='<choose a local API key>'
+docker compose up --build
+```
 
-## Ownership and limitations
+Direct database configuration: RELAY_DB_URL, RELAY_DB_USER, RELAY_DB_PASSWORD. H2 is ephemeral by default; PostgreSQL Compose uses a named persistent volume.
 
-This is a prototype, not a production-ready service. Deterministic capability templates limit changes to known scenarios. Reviewers should reproduce tests, inspect all code and decide whether the scope meets the interview requirement. No internal assessment document or company data is included. No claim is made that the project was independently authored without AI.
+## Run all five workflow scenarios
+
+From `java-service/`:
+```bash
+mvn -B package
+java -jar target/relay-2.0.0.jar --spring.main.web-application-type=none --relay.command=demo --relay.run=runs/demo
+```
+
+Use a fresh run directory per demo. This runs actual Maven tests for the generated candidates and produces state JSON, audit events, test logs, review documents, release folders and report.json. Demo reviewer identities are explicitly simulated.
+
+| Scenario | Execution |
+|---|---|
+| Greenfield | Build v1 Java candidate from reviewed sources, with URL creation and analytics; expiry disabled. |
+| Brownfield | Stage v1 baseline, record impacted source and hashes, apply v2 expiry-policy Java patch, rerun API and unit tests; inject a transient retry. |
+| Ambiguous | Ask human to define expiration behavior, preserve decision lineage, invalidate prior downstream work, replan and test v2. |
+| Persistent verification failure | Exhaust bounded retries and block release. |
+| Promotion failure | Restore prior release pointer or remove the new pointer; retain candidate artifacts. |
+
+### Manual human approval
+
+Use `java -jar target/relay-2.0.0.jar --spring.main.web-application-type=none` as the command prefix for each line below:
+```text
+--relay.command=start --relay.run=runs/manual --relay.scenario=ambiguous
+--relay.command=advance --relay.run=runs/manual
+--relay.command=clarify --relay.run=runs/manual --relay.choice=explicit-ttl-404 --relay.actor=reviewer
+--relay.command=advance --relay.run=runs/manual
+--relay.command=approve --relay.run=runs/manual --relay.gate=change_approval --relay.actor=reviewer
+--relay.command=advance --relay.run=runs/manual
+--relay.command=approve --relay.run=runs/manual --relay.gate=release_approval --relay.actor=reviewer
+--relay.command=advance --relay.run=runs/manual
+--relay.command=status --relay.run=runs/manual
+```
+
+Inspect the state and candidate/test logs before approving. The CLI trusts the local reviewer identity string; it is not an authentication mechanism. The stop command records a safe stop. If necessary, use `--relay.maven=/path/to/mvn` or RELAY_MAVEN to locate Maven. The source workspace defaults to the current directory (run from java-service).
+
+## Enable live Spring AI integration (optional)
+
+```bash
+export OPENAI_API_KEY='<your own API key, never commit it>'
+export RELAY_AI_MODEL_PROVIDER=openai
+export RELAY_AI_MODEL=gpt-4o-mini
+```
+
+Run the workflow as usual. The requirements, plan and architecture agents invoke Spring AI ChatClient with a typed advice record (risks, questions, recommendations). Invalid, slow or unavailable model responses fall back safely. Model text remains advisory, never executes as a command or overrides human approval; implementation uses a constrained Java source capability rather than arbitrary model-written patches. Only synthetic requirement context is passed to the provider.
+
+Live paid-provider requests require credentials and are not part of the offline test suite. Read [Java engineering review](java-service/ENGINEERING.md) for decisions, test approach, limits and production trade-offs.
+
+## What to review
+
+- `java-service/src/main/java/com/relay/link/`: REST controller, service, repository, policy.
+- `java-service/src/main/java/com/relay/workflow/`: DAG, audit, model adviser, candidate runner, approval and rollback.
+- `java-service/src/test/`: JUnit, Mockito and API integration tests.
+- `java-service/templates/v1/`: reviewed baseline source capability.
+- `.github/workflows/ci.yaml`: Java and Python CI, including candidate demo and PostgreSQL integration.
+- [GitHub Actions](https://github.com/MadhuThanikonda/agentic-url-shortener/actions): latest build and validation evidence.
+- [Python reference](PYTHON_REFERENCE.md): earlier implementation and its verification evidence.
+
+No confidential assessment text, internal company data, or credentials are included. The prototype was developed with AI assistance; inspect and run it before presenting it. It is not a production deployment.
