@@ -5,3 +5,6 @@ __pycache__/
 .env
 .venv/
 runs/
+
+java-service/target/
+java-service/runs/
