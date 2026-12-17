@@ -10,6 +10,11 @@ spring:
     model:
       chat: ${RELAY_AI_MODEL_PROVIDER:none}
       embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
     openai:
       api-key: ${OPENAI_API_KEY:}
       chat:
