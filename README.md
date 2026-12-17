@@ -1,6 +1,6 @@
 # Relay — Java Agentic URL Shortener
 
-A Java 21 / Spring Boot application and governed agentic engineering workflow. This is an AI-assisted take-home prototype; the focus is traceable software delivery, not an unrestricted coding bot. The previous working Python edition is retained as a reference ([Python guide](PYTHON_REFERENCE.md)); **Java is the primary implementation**.
+A Java 21 / Spring Boot application and governed agentic engineering workflow. This is an AI-assisted take-home prototype; the focus is traceable software delivery, not an unrestricted coding bot.
 
 ## Architecture and technology
 
@@ -119,8 +119,9 @@ Live paid-provider requests require credentials and are not part of the offline 
 - `java-service/src/main/java/com/relay/workflow/`: DAG, audit, model adviser, candidate runner, approval and rollback.
 - `java-service/src/test/`: JUnit, Mockito and API integration tests.
 - `java-service/templates/v1/`: reviewed baseline source capability.
-- `.github/workflows/ci.yaml`: Java and Python CI, including candidate demo and PostgreSQL integration.
+- `.github/workflows/ci.yaml`: Java CI, including candidate demo, HTTP smoke checks and PostgreSQL integration.
+- [Assessment coverage](java-service/REVIEW_CHECKLIST.md): requirement-to-implementation mapping.
+- [Verification report](java-service/VERIFICATION.json): recorded scenario outcomes from the passing Java CI run.
 - [GitHub Actions](https://github.com/MadhuThanikonda/agentic-url-shortener/actions): latest build and validation evidence.
-- [Python reference](PYTHON_REFERENCE.md): earlier implementation and its verification evidence.
 
-No confidential assessment text, internal company data, or credentials are included. The prototype was developed with AI assistance; inspect and run it before presenting it. It is not a production deployment.
+The prototype was developed with AI assistance. It is a runnable engineering demonstration, not a production deployment. The engineering review records the implementation assumptions, failure controls and remaining production-hardening work.

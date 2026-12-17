@@ -1,0 +1,133 @@
+{
+  "runs": [
+    {
+      "scenario": "greenfield",
+      "status": "released",
+      "revision": 1,
+      "nodes": {
+        "change_approval": "done",
+        "design": "done",
+        "documentation": "done",
+        "implementation": "done",
+        "plan": "done",
+        "release": "done",
+        "release_approval": "done",
+        "requirements": "done",
+        "security": "done",
+        "tests": "done"
+      },
+      "retries": 0,
+      "rollbacks": 0,
+      "latencyMillis": 6785,
+      "meanRecoveryMillis": 0.0,
+      "auditValid": true,
+      "label": "greenfield"
+    },
+    {
+      "scenario": "brownfield",
+      "status": "released",
+      "revision": 1,
+      "nodes": {
+        "change_approval": "done",
+        "design": "done",
+        "documentation": "done",
+        "implementation": "done",
+        "plan": "done",
+        "release": "done",
+        "release_approval": "done",
+        "requirements": "done",
+        "security": "done",
+        "tests": "done"
+      },
+      "retries": 1,
+      "rollbacks": 0,
+      "latencyMillis": 6922,
+      "meanRecoveryMillis": 6890.0,
+      "auditValid": true,
+      "label": "brownfield"
+    },
+    {
+      "scenario": "ambiguous",
+      "status": "released",
+      "revision": 2,
+      "nodes": {
+        "change_approval": "done",
+        "design": "done",
+        "documentation": "done",
+        "implementation": "done",
+        "plan": "done",
+        "release": "done",
+        "release_approval": "done",
+        "requirements": "done",
+        "security": "done",
+        "tests": "done"
+      },
+      "retries": 0,
+      "rollbacks": 0,
+      "latencyMillis": 6798,
+      "meanRecoveryMillis": 0.0,
+      "auditValid": true,
+      "label": "ambiguous"
+    },
+    {
+      "scenario": "brownfield",
+      "status": "failed",
+      "revision": 1,
+      "nodes": {
+        "change_approval": "done",
+        "design": "done",
+        "documentation": "done",
+        "implementation": "done",
+        "plan": "done",
+        "release": "pending",
+        "release_approval": "pending",
+        "requirements": "done",
+        "security": "done",
+        "tests": "failed"
+      },
+      "retries": 1,
+      "rollbacks": 0,
+      "latencyMillis": 14,
+      "meanRecoveryMillis": 0.0,
+      "auditValid": true,
+      "label": "test-failure"
+    },
+    {
+      "scenario": "brownfield",
+      "status": "failed",
+      "revision": 1,
+      "nodes": {
+        "change_approval": "done",
+        "design": "done",
+        "documentation": "done",
+        "implementation": "done",
+        "plan": "done",
+        "release": "failed",
+        "release_approval": "done",
+        "requirements": "done",
+        "security": "done",
+        "tests": "done"
+      },
+      "retries": 0,
+      "rollbacks": 1,
+      "latencyMillis": 7037,
+      "meanRecoveryMillis": 0.0,
+      "auditValid": true,
+      "label": "release-failure"
+    }
+  ],
+  "metrics": {
+    "rollbackRunRate": 0.2,
+    "successRate": 0.6,
+    "retryRunRate": 0.4,
+    "meanEndToEndMillis": 5511.2,
+    "meanRecoveryMillis": 3445.0
+  },
+  "note": "Synthetic demo; reviewer approvals are simulated; not production SLOs",
+  "source": {
+    "githubActionsRun": "https://github.com/MadhuThanikonda/agentic-url-shortener/actions/runs/50129709839",
+    "verifiedJavaTests": 21,
+    "verifiedPostgreSQLIntegrationTests": 8,
+    "sourceCommit": "77946a0113f7e3bf76a83e135a57bfff0a31e928"
+  }
+}

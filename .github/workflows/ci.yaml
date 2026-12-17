@@ -19,6 +19,26 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B package
+      - name: Live HTTP and OpenAPI smoke check
+        shell: bash
+        run: |
+          set -euo pipefail
+          RELAY_API_KEY=local-ci-key PORT=18776 java -jar target/relay-2.0.0.jar > target/http-smoke.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for i in {1..40}; do
+            if curl -fsS http://127.0.0.1:18776/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18776/health | jq -e '.status == "ok"'
+          curl -fsS http://127.0.0.1:18776/ | grep -q "Short links"
+          curl -fsS http://127.0.0.1:18776/v3/api-docs > target/openapi.json
+          jq -e '.paths["/api/links"].post != null' target/openapi.json
+          curl -fsS -X POST http://127.0.0.1:18776/api/links -H 'X-API-Key: local-ci-key' -H 'Content-Type: application/json' -d '{"destination":"https://example.com","alias":"smoke01","ttlSeconds":120}' | jq -e '.code == "smoke01"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18776/r/smoke01)" = "302"
+          curl -fsS -H 'X-API-Key: local-ci-key' http://127.0.0.1:18776/api/links/smoke01 | jq -e '.clicks == 1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18776/api/links/smoke01)" = "401"
+          echo "PASS: live HTTP API, UI, authentication, redirects, analytics and OpenAPI"
       - run: java -jar target/relay-2.0.0.jar --spring.main.web-application-type=none --relay.command=demo --relay.run=runs/ci
       - uses: actions/upload-artifact@v4
         if: always()
@@ -26,6 +46,8 @@ jobs:
           name: java-verification
           path: |
             java-service/target/surefire-reports/
+            java-service/target/http-smoke.log
+            java-service/target/openapi.json
             java-service/runs/ci/report.json
             java-service/runs/ci/*/state.json
             java-service/runs/ci/*/test.log
@@ -59,13 +81,3 @@ jobs:
           RELAY_DB_USER: relay
           RELAY_DB_PASSWORD: ci-only-password
         run: mvn -B -Dtest=LinkApiTest test
-  python-reference:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python -m orchestration.demo --directory runs/ci

@@ -1,10 +1,9 @@
-__pycache__/
-*.pyc
+.env
+*.log
 *.db
 *.db-*
-.env
-.venv/
 runs/
-
 java-service/target/
 java-service/runs/
+.idea/
+.vscode/

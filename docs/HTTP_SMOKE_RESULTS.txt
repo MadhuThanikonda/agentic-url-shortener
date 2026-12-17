@@ -1,7 +1,0 @@
-Health: 200 {'status': 'ok'}
-Dashboard: 200
-Create: 201 smoke2026
-Redirect: 302 https://example.com
-Analytics: 200 clicks: 1
-Unauthorized analytics: 401
-PASS: live loopback HTTP integration smoke test
